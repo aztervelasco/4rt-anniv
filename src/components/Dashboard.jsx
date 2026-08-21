@@ -1,18 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Heart, Calendar, Sparkles, X, Plus } from 'lucide-react';
+import { Heart, Calendar, Sparkles, X, Plus, CloudCheck, RefreshCw } from 'lucide-react';
 import GalleryItem from './GalleryItem.jsx';
 import AddMemoryModal from './AddMemoryModal.jsx';
 import FloatingMusicPlayer from './FloatingMusicPlayer.jsx';
 import { initialGallery } from '../data/gallery.js';
+import { getMemories } from '../services/memoryService.js';
 
 export default function Dashboard({ audioRef }) {
   const shouldReduceMotion = useReducedMotion();
-  const [selectedPhoto, setSelectedPhoto] = useState(null);
 
   // Gallery state
   const [galleryItems, setGalleryItems] = useState(initialGallery);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isLoadingMemories, setIsLoadingMemories] = useState(false);
 
   // Dynamic calculation of Days Together from Anniversary Start Date (Aug 1, 2022)
   const anniversaryStartDate = new Date('2022-08-01T00:00:00');
@@ -20,8 +21,31 @@ export default function Dashboard({ audioRef }) {
   const diffTime = Math.abs(now - anniversaryStartDate);
   const daysCount = Math.floor(diffTime / (1000 * 60 * 60 * 24));
 
+  // Fetch memories from Google Apps Script / Local storage on mount
+  useEffect(() => {
+    async function loadMemories() {
+      setIsLoadingMemories(true);
+      try {
+        const memories = await getMemories();
+        if (memories && memories.length > 0) {
+          setGalleryItems(memories);
+        }
+      } catch (err) {
+        console.error('Failed to load memories:', err);
+      } finally {
+        setIsLoadingMemories(false);
+      }
+    }
+    loadMemories();
+  }, []);
+
   const handleAddMemory = (newMemory) => {
-    setGalleryItems((prev) => [...prev, newMemory]);
+    setGalleryItems((prev) => {
+      // Avoid duplicate IDs
+      const exists = prev.some((item) => item.id === newMemory.id);
+      if (exists) return prev;
+      return [...prev, newMemory];
+    });
   };
 
   return (
@@ -152,7 +176,7 @@ export default function Dashboard({ audioRef }) {
                   Add a Memory
                 </span>
                 <span className="font-sans-clean text-xs text-rose-500/80 mt-1 font-medium">
-                  Tap to upload a new card
+                  Upload photo & secret note
                 </span>
               </div>
             </motion.div>
