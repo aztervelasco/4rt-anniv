@@ -3,8 +3,8 @@ import { initialGallery } from '../data/gallery.js';
 const STORAGE_KEY = 'anniversary_custom_memories_v1';
 const ENDPOINT_KEY = 'anniversary_google_script_url';
 
-// Default endpoint from environment variable (if configured in .env)
-const DEFAULT_SCRIPT_URL = import.meta.env.VITE_GOOGLE_SCRIPT_URL || '';
+// Default endpoint from environment variable or deployed script
+const DEFAULT_SCRIPT_URL = import.meta.env.VITE_GOOGLE_SCRIPT_URL || 'https://script.google.com/macros/s/AKfycbzoVnZa2Yf_jCJgpidQV4n45H2rVHj44Dy-Vc6B9cUXns4D_Smnl-AWowOhvzKpBkqrrQ/exec';
 
 /**
  * Get the currently configured Google Apps Script Web App URL
